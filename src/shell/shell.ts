@@ -4,9 +4,12 @@
 import type { Term } from '../term/term';
 import type { ContentStore } from '../content/store';
 import type { Context, DirEntry, Registry, StdOut } from './types';
-import { parseLine } from './parser';
+import { parsePipeline } from './parser';
+import { ShellSession } from './session';
+import { LineEditorDisplay } from './line-editor';
+import { isDir, childrenOf } from './vfs';
 import { resolvePath } from './path';
-import { displayWidth, prevClusterStart, nextClusterEnd } from '../term/ansi';
+import { prevClusterStart, nextClusterEnd } from '../term/ansi';
 
 export interface ShellDeps {
   term: Term;
@@ -14,26 +17,6 @@ export interface ShellDeps {
   store: ContentStore;
   /** Command to run once on start (e.g. the homepage). */
   initialCommand?: string;
-}
-
-/** Split a line into pipe segments, respecting double quotes. */
-function splitPipe(line: string): string[] {
-  const parts: string[] = [];
-  let cur = '';
-  let inQ = false;
-  for (const c of line) {
-    if (c === '"') {
-      inQ = !inQ;
-      cur += c;
-    } else if (c === '|' && !inQ) {
-      parts.push(cur);
-      cur = '';
-    } else {
-      cur += c;
-    }
-  }
-  parts.push(cur);
-  return parts.map((s) => s.trim()).filter((s) => s.length > 0);
 }
 
 /** Longest common prefix of a set of strings. */
@@ -51,9 +34,12 @@ export class Shell {
   private readonly registry: Registry;
   private readonly store: ContentStore;
   private readonly initialCommand?: string;
+  private session = new ShellSession();
+  lastExitStatus = 0;
   private cwd = ''; // '' = root '/'
   private curPrompt = '';
-  private curWidth = 0;
+  private inputDisplay = new LineEditorDisplay();
+  private commandLineOpen = false;
   private buffer = '';
   private cursor = 0;
   private history: string[] = [];
@@ -88,10 +74,11 @@ export class Shell {
       this.buffer = '';
       this.cursor = 0;
       this.histIdx = -1;
-      const { text, width } = this.promptFor();
-      this.curPrompt = text;
-      this.curWidth = width;
-      this.term.write(this.curPrompt);
+      if (this.commandLineOpen) this.term.write('\r\n');
+      this.commandLineOpen = false;
+      this.curPrompt = this.promptFor().text;
+      this.inputDisplay.reset();
+      this.redraw();
       const line = await this.readLine();
       await this.execute(line);
     }
@@ -100,7 +87,10 @@ export class Shell {
   /** Run a command string exactly as if the user typed it (used by buttons). */
   inject(command: string): void {
     if (!this.resolveLine) return;
-    this.term.write(command + '\r\n');
+    this.buffer = command;
+    this.cursor = command.length;
+    this.redraw();
+    this.term.write('\r\n');
     const r = this.resolveLine;
     this.resolveLine = undefined;
     r(command);
@@ -113,13 +103,13 @@ export class Shell {
   }
 
   // ---- virtual FS view ----
-  private isDir(p: string): boolean {
-    return p === '' || p === 'bin';
+  private get fs() {
+    return { store: this.store, list: () => this.registry.list() };
   }
 
   private chdir(target: string): string | null {
     const p = resolvePath(target, this.cwd);
-    if (this.isDir(p)) {
+    if (isDir(p, this.fs)) {
       this.cwd = p;
       return null;
     }
@@ -128,32 +118,36 @@ export class Shell {
 
   private listDir(target: string): DirEntry[] | null {
     const p = resolvePath(target, this.cwd);
-    if (p === '') {
-      return [{ name: 'bin', dir: true }, ...this.store.all().map((d) => ({ name: d.slug, dir: false }))];
-    }
-    if (p === 'bin') {
-      // Only real /bin executables — not builtins (cd) or document-commands.
-      return this.registry
-        .list()
-        .filter((c) => !c.builtin && !c.doc)
-        .map((c) => ({ name: c.name, dir: false }));
-    }
-    const doc = this.store.get(p);
-    if (doc) return [{ name: doc.slug, dir: false }];
-    return null;
+    return isDir(p, this.fs) ? childrenOf(p, this.fs) : null;
   }
 
   /** Execute a (possibly piped) command line. */
   private async execute(line: string): Promise<void> {
-    const trimmed = line.trim();
+    let trimmed = line.trim();
     if (!trimmed) return;
+    if (/^!(?:!|[0-9]+)$/.test(trimmed)) {
+      const entry = trimmed === '!!' ? this.history.at(-1) : this.history[Number(trimmed.slice(1)) - 1];
+      if (entry === undefined || /^!(?:!|[0-9]+)$/.test(entry)) {
+        this.term.print(`history: ${trimmed}: entry unavailable`);
+        this.lastExitStatus = 1;
+        return;
+      }
+      trimmed = entry;
+      this.term.print(trimmed);
+    }
     this.history.push(trimmed);
 
-    const segments = splitPipe(trimmed);
+    let segments: string[][];
+    try { segments = parsePipeline(trimmed); }
+    catch (error) {
+      this.term.print(`sh: ${error instanceof Error ? error.message : String(error)}`);
+      this.lastExitStatus = 2;
+      return;
+    }
     document.title = `~jyy: ${trimmed}`;
     let stdin = '';
     for (let i = 0; i < segments.length; i++) {
-      const argv = parseLine(segments[i]);
+      const argv = segments[i];
       const name = argv[0];
       const p = resolvePath(name, this.cwd);
       // /bin commands resolve by bare name (PATH) or by path; docs live at root.
@@ -162,21 +156,34 @@ export class Shell {
         this.registry.get(p) ??
         (p.startsWith('bin/') ? this.registry.get(p.slice(4)) : undefined);
       if (!cmd) {
+        this.lastExitStatus = 127;
         this.term.print(`command not found: ${name} — try help`);
         return;
       }
 
       const isLast = i === segments.length - 1;
       let buffer = '';
+      const terminalWrite = (s: string) => {
+        if (s) this.commandLineOpen = !s.endsWith('\n');
+        this.term.write(s);
+      };
       const stdout: StdOut = isLast
-        ? { write: (s) => this.term.write(s), print: (s) => this.term.print(s) }
+        ? { write: terminalWrite, print: s => terminalWrite(s + '\n') }
         : { write: (s) => void (buffer += s), print: (s) => void (buffer += s + '\n') };
 
       const ctx: Context = {
         term: this.term,
+        session: this.session,
+        history: {
+          entries: () => [...this.history],
+          add: command => { this.history.push(command); },
+          clear: () => { this.history = []; },
+          remove: index => { this.history.splice(index, 1); },
+        },
         store: this.store,
         stdin,
         stdout,
+        stderr: { write: terminalWrite, print: s => terminalWrite(s + '\n') },
         tty: isLast,
         cwd: this.cwd,
         resolve: (n: string) => this.registry.get(n),
@@ -185,11 +192,15 @@ export class Shell {
         listDir: (t: string) => this.listDir(t),
       };
 
+      const pid = this.session.begin(argv);
       try {
-        await cmd.run(ctx, argv);
+        this.lastExitStatus = (await cmd.run(ctx, argv)) ?? 0;
       } catch (e) {
+        this.lastExitStatus = 1;
         this.term.print(`error: ${String(e)}`);
         return;
+      } finally {
+        this.session.end(pid);
       }
       stdin = buffer;
     }
@@ -202,6 +213,8 @@ export class Shell {
       case '\r':
       case '\n': {
         const line = this.buffer;
+        this.cursor = this.buffer.length;
+        this.gotoCursor();
         this.term.write('\r\n');
         const r = this.resolveLine;
         this.resolveLine = undefined;
@@ -233,14 +246,14 @@ export class Shell {
       case '\x1b[C':
       case '\x06': // Ctrl-F
         if (this.cursor < this.buffer.length) {
-          this.cursor++;
+          this.cursor = nextClusterEnd(this.buffer, this.cursor);
           this.gotoCursor();
         }
         break;
       case '\x1b[D':
       case '\x02': // Ctrl-B
         if (this.cursor > 0) {
-          this.cursor--;
+          this.cursor = prevClusterStart(this.buffer, this.cursor);
           this.gotoCursor();
         }
         break;
@@ -292,10 +305,13 @@ export class Shell {
       case '\x0c': {
         // Ctrl-L
         this.term.write('\x1b[2J\x1b[3J\x1b[H');
+        this.inputDisplay.reset();
         this.redraw();
         break;
       }
       case '\x03': // Ctrl-C
+        this.cursor = this.buffer.length;
+        this.gotoCursor();
         this.term.write('^C\r\n');
         if (this.resolveLine) {
           const r = this.resolveLine;
@@ -365,7 +381,12 @@ export class Shell {
       return;
     }
     // ambiguous with no further shared prefix — list candidates on a new line
+    const cursor = this.cursor;
+    this.cursor = this.buffer.length;
+    this.gotoCursor();
     this.term.write('\r\n' + matches.join('  ') + '\r\n');
+    this.inputDisplay.reset();
+    this.cursor = cursor;
     this.redraw();
   }
 
@@ -376,12 +397,12 @@ export class Shell {
   }
 
   private redraw(): void {
-    this.term.write(`\r\x1b[0K${this.curPrompt}${this.buffer}`);
-    const back = displayWidth(this.buffer) - displayWidth(this.buffer.slice(0, this.cursor));
-    if (back > 0) this.term.write(`\x1b[${back}D`);
+    this.term.write(this.inputDisplay.render(
+      this.curPrompt, this.buffer, this.cursor, this.term.cols, this.term.rows,
+    ));
   }
 
   private gotoCursor(): void {
-    this.term.write(`\x1b[${this.curWidth + displayWidth(this.buffer.slice(0, this.cursor)) + 1}G`);
+    this.redraw();
   }
 }

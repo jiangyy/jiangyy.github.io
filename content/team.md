@@ -9,6 +9,7 @@
 - Chaoyi Zhao 赵超懿 (2023)
 - Senqi Tan 谭森琪 (2024)
 - [Yixuan Cao 曹弈轩](https://cao-wuhui.github.io/) (2026)
+- Shuran Liu 刘舒然 (2027)
 
 ## Master
 

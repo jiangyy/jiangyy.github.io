@@ -43,9 +43,10 @@ function analyze(_body: string): { kind: string; apps: AppDecl[] } {
   return { kind: 'page', apps: [] };
 }
 
-function buildDoc(file: string): Document {
-  const body = expandMacros(readFileSync(file, 'utf8').trim());
-  const path = relative(CONTENT_DIR, file).replace(/\\/g, '/');
+export function buildDoc(file: string, contentDir = CONTENT_DIR): Document {
+  // Text commands read this body verbatim: source whitespace is file data.
+  const body = expandMacros(readFileSync(file, 'utf8'));
+  const path = relative(contentDir, file).replace(/\\/g, '/');
   const slug = path.replace(/\.md$/, '');
   const { kind, apps } = analyze(body);
   return {
@@ -59,7 +60,7 @@ function buildDoc(file: string): Document {
 }
 
 export async function buildContent(): Promise<Manifest> {
-  const docs = walk(CONTENT_DIR).map(buildDoc);
+  const docs = walk(CONTENT_DIR).map(file => buildDoc(file));
 
   const seen = new Set<string>();
   for (const d of docs) {

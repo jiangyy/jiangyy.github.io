@@ -7,6 +7,7 @@
 // the DOM row-by-row instead of clearing a whole canvas, so window-dragging
 // doesn't flicker. OSC 8 hyperlinks still work.
 import { Terminal } from '@xterm/xterm';
+import { terminalAppearance } from '../display/theme';
 import { FitAddon } from '@xterm/addon-fit';
 import { Unicode11Addon } from '@xterm/addon-unicode11';
 import '@xterm/xterm/css/xterm.css';
@@ -59,14 +60,7 @@ export class Term {
   constructor(host: HTMLElement, onNavigate?: (cmd: string) => void) {
     this.onNavigate = onNavigate;
     this.xterm = new Terminal({
-      fontFamily:
-        '"Maple Mono", "Fira Code", "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, ' +
-        '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", ' +
-        '"Apple Color Emoji", "Segoe UI Emoji", monospace',
-      fontSize: 16,
-      lineHeight: 1.0,
-      letterSpacing: 0,
-      cursorBlink: true,
+      ...terminalAppearance,
       allowProposedApi: true,
       linkHandler: {
         allowNonHttpProtocols: true,
@@ -81,12 +75,7 @@ export class Term {
           window.open(target, '_blank', 'noopener');
         },
       },
-      theme: {
-        background: '#fafafa',
-        foreground: '#2e3338',
-        cursor: '#4a5158',
-        selectionBackground: '#d0d7de',
-      },
+
     });
 
     this.xterm.loadAddon(this.fitAddon);
@@ -99,11 +88,6 @@ export class Term {
     } catch (e) {
       console.warn('unicode11 addon unavailable', e);
     }
-
-    this.fit();
-    const ro = new ResizeObserver(() => this.fit());
-    ro.observe(host);
-    this.cleanups.push(() => ro.disconnect());
 
     const d1 = this.xterm.onData((d) => {
       if (this.mode === 'shell') this.shellDataCb?.(d);

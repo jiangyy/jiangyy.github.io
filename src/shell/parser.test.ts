@@ -17,3 +17,8 @@ test('parseLine: collapses extra whitespace', () => {
 test('parseLine: empty input', () => {
   assert.deepEqual(parseLine(''), []);
 });
+
+test('parseLine: single quotes, empty arguments, concatenated quotes and escapes', () => {
+  assert.deepEqual(parseLine(`grep '' 'a|b' "x y" a\\ b pre'post'`), ['grep', '', 'a|b', 'x y', 'a b', 'prepost']);
+  assert.throws(() => parseLine("grep 'oops"), /unterminated quote/);
+});

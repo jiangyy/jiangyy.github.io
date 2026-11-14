@@ -12,6 +12,7 @@ content/*.md ──[compiler]──▶ src/generated/content.ts (manifest)
                                    │
 index.html ──vite──▶ dist/         ▼
                      runtime:   main.ts
+                        ├─ display/  terminal appearance + sizing/reveal lifecycle
                         ├─ term/     xterm.js wrapper + ANSI/TUI primitives + buttons
                         ├─ shell/    Registry + Parser + REPL (pipes, history, inject)
                         ├─ content/  manifest store + markdown→ANSI renderer + doc commands
@@ -36,9 +37,13 @@ index.html ──vite──▶ dist/         ▼
 A `Command` is just `run(ctx, argv)`. Oneshot commands read `ctx.stdin` / write
 `ctx.stdout`. A TUI command calls `ctx.term.takeOver()`, draws and handles keys,
 then `release()`s — the shell awaits `run`, so the two never fight over input.
-Pipes work (`about | wc -l`) because the shell chains `stdout` → next `stdin`.
+Pipes work (`cat bio | wc -l`) because the shell chains `stdout` → next `stdin`.
 
-Every content document is also a command, so `about` and `cat about` are equivalent.
+Every content document is also a command: `bio` opens the formatted page,
+while `cat bio` reads its stored Markdown. `cat`, `head`, `tail`, `wc`, and
+`grep` use the same raw text reader, independent of terminal width. Diagnostics
+use `ctx.stderr` and bypass pipes. Commands can return an exit status; the shell
+retains the final pipeline status as `lastExitStatus`.
 
 ## Scripts
 
@@ -53,5 +58,61 @@ Every content document is also a command, so `about` and `cat about` are equival
 
 ## Try it
 
-`help`, `ls`, `about`, `cat projects`, `about | wc -l`, `tree`, `more help`. Or
+`help`, `ls -lh`, `bio`, `cat bio | wc -l`, `grep -in software bio`, `tree`, `more help`. Or
 click the buttons on top — they just inject a command.
+
+## Display ownership
+
+`display/theme.ts` holds the original xterm font and palette settings.
+`TerminalView` owns initial fitting, resize observation, font-ready reveal and
+cleanup. `Term` owns the xterm DOM renderer, addons, input and TUI sessions;
+`main.ts` wires navigation, shell startup and disposal.
+
+The existing CSS and SVG effects remain in `public/style.css` and `index.html`,
+unchanged. The refactor adds no canvas, WebGL, snapshot or resampling pipeline.
+
+## Command compatibility
+
+The small text/FS tools follow the common options of
+[Toybox](https://github.com/landley/toybox/tree/master/toys/posix); see `help`
+for the implemented subset. Shared option parsing supports short-option groups,
+attached values, `--`, and strict errors. Text commands support multiple files
+and `-` for stdin; line slicing preserves final unterminated lines. `wc` counts
+UTF-8 bytes separately from Unicode characters and expands tabs for `-L`.
+
+Deliberate limits: `grep` only performs literal matching, `find` supports AND
+filters and `*`/`?` globs, and the filesystem is read-only. `ls -l` reports
+virtual capabilities and known document byte sizes; unavailable metadata uses
+`-`, with no invented timestamps or disk usage. There are no symlinks,
+`tail -f`, regex engines, find actions, shell expansion or redirection.
+`cat -u` is accepted but buffering is irrelevant for in-memory input.
+
+Pipes carry JavaScript strings, not binary streams. Byte slices that cut a
+UTF-8 character display the replacement character, and repeated `-` operands
+consume stdin once rather than retaining a seekable stream position. Output
+column spacing and some Unicode/locale edge cases differ from native Toybox.
+The pager remains presentation-oriented; executing page commands also retains
+formatted output. Neither path changes the terminal's visual theme.
+
+`ps` uses the shell-owned `ShellSession` task registry: PID 1 is the virtual
+shell; each command gets a monotonically increasing PID and is removed in a
+`finally` block. `-A`/`-e`, `-f`, `-p`, `-P`, and selected `-o` fields are
+supported. CPU accounting is unavailable (`TIME` is `-`). These are tasks in
+this tab, not browser or OS processes; pipelines are sequential.
+
+`neofetch` reports site/session information with a responsive ASCII logo.
+Piped output and `--stdout` are plain text; `--off` hides the logo. No external
+requests, hardware probing, dependencies or rendering changes are involved.
+
+The text tool set also includes `sort`, `uniq`, `cut`, `tr`, and `printf`.
+Path/metadata tools include `basename`, `dirname`, `realpath`, `stat`, and `du`.
+See `help` for option subsets and deliberate differences: Unicode text streams,
+ASCII character classes, simple sort field keys, and content-size (not disk)
+accounting. History supports listing/editing and standalone `!!`/`!N` replay.
+
+`LineEditorDisplay` lays out physical input rows and redraws the owned region,
+including cross-row editing and clearing shortened input. Very long commands
+use a cursor-following viewport rather than repeatedly spilling into scrollback.
+The dev-only xterm headless engine tests actual terminal screen/cursor behavior;
+it is not bundled into the website. Unterminated command output is separated
+from the next prompt without altering piped data.

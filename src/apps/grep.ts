@@ -1,54 +1,41 @@
-// grep — print lines matching a pattern. Intentionally simple: every argument
-// that starts with "-" is ignored (no -i/-v/-n/...), so the first remaining
-// token is the pattern and the rest are optional paths. Reads stdin when no
-// path is given (`cat home | grep foo`). A pattern that isn't valid regex
-// falls back to a literal substring match.
-import type { Command } from '../shell/types';
-import { resolvePath } from '../shell/path';
-import { renderMarkdown } from '../content/render';
+import { command, inputs, lines, natural, options, UsageError } from './io';
 
-export const grep: Command = {
-  name: 'grep',
-  description: 'lines matching a pattern: grep <pattern> [path...]',
-  async run(ctx, argv) {
-    const rest = argv.slice(1).filter((a) => !a.startsWith('-'));
-    const pattern = rest[0];
-    if (!pattern) {
-      ctx.stdout.print('usage: grep <pattern> [path...]');
-      return;
-    }
-    const files = rest.slice(1);
-    const inputs =
-      files.length === 0
-        ? [{ name: '(stdin)', text: ctx.stdin }]
-        : files.map((f) => {
-            const doc = ctx.store.get(resolvePath(f, ctx.cwd));
-            return doc
-              ? { name: f, text: renderMarkdown(doc.body, ctx.term.cols) }
-              : { name: f, text: null as string | null };
-          });
-
-    const re = compile(pattern);
-    const multi = inputs.length > 1;
-    const hits: string[] = [];
-    for (const { name, text } of inputs) {
-      if (text === null) {
-        ctx.stdout.print(`grep: ${name}: no such file`);
-        continue;
-      }
-      for (const line of text.split('\n')) {
-        if (re.test(line)) hits.push(multi ? `${name}:${line}` : line);
-      }
-    }
-    if (hits.length > 0) ctx.stdout.print(hits.join('\n'));
-  },
-};
-
-/** Compile to a regex; fall back to a literal match if the input isn't valid. */
-function compile(pattern: string): RegExp {
-  try {
-    return new RegExp(pattern);
-  } catch {
-    return new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+export const grep = command('grep', 'grep [-FivnxclLqHh] [-e TEXT]... [-m N] [TEXT] [FILE...]', async (ctx, argv) => {
+  const args = options(argv, 'FivnxclLqHhe:m:');
+  const patterns = args.values('e');
+  if (!patterns.length) {
+    const pattern = args.files.shift();
+    if (pattern === undefined) throw new UsageError('missing search text (regex is not supported)');
+    patterns.push(pattern);
   }
-}
+  // A newline-separated pattern operand represents multiple alternatives.
+  const needles = patterns.flatMap(p => p.split('\n')).map(p => args.has('i') ? p.toLowerCase() : p);
+  const limit = args.has('m') ? natural(args.values('m').at(-1)!) : Infinity;
+  const filenameMode = args.last('H', 'h')?.[0];
+  const prefixName = filenameMode === 'H' || (filenameMode !== 'h' && args.files.length > 1);
+  const source = inputs(ctx, args.files, 'grep');
+  let matched = false;
+  for (const { name, text } of source.entries()) {
+    let count = 0;
+    let number = 0;
+    for (const record of lines(text)) {
+      if (count >= limit) break;
+      number++;
+      const line = record.endsWith('\n') ? record.slice(0, -1) : record;
+      const haystack = args.has('i') ? line.toLowerCase() : line;
+      const hit = needles.some(p => args.has('x') ? haystack === p : haystack.includes(p));
+      if (hit === args.has('v')) continue;
+      count++;
+      matched = true;
+      if (args.has('q')) return 0;
+      if (!args.has('c') && !args.has('l') && !args.has('L')) {
+        ctx.stdout.print((prefixName ? name + ':' : '') + (args.has('n') ? number + ':' : '') + line);
+      }
+    }
+    if (args.has('q')) continue;
+    if (args.has('l') || args.has('L')) {
+      if (args.has('L') ? count === 0 : count > 0) ctx.stdout.print(name);
+    } else if (args.has('c')) ctx.stdout.print((prefixName ? name + ':' : '') + count);
+  }
+  return source.failed ? 2 : matched ? 0 : 1;
+});

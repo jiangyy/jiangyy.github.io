@@ -17,9 +17,9 @@
 > Room 0b1111111111, CST Building
 > Nanjing University Xianlin Campus
 
-*I build agentic AI systems that power test-time scaling toward the broader horizon of general intelligence.*
+*I build agentic AI systems that power test-time scaling toward the broader horizon of general intelligence*. At Nanjing University, I work on agent-native construction of software; at Cosmic Dawn, I’m building AgentOS.
 
 - This page doubles as a shell.
   Try: `bio`, `help`, `tree bin/ | less`.
 
-Last update: {{ displayDate(2026, 7, 31) }}
+Last update: {{ displayDate(2026, 11, 15) }}

@@ -103,3 +103,5 @@
 
 - Streamlining repository tasks with effective snippet retrieval — [TOSEM](https://doi.org/10.1145/3821433)
 - Visualinux: Visual debugging for the Linux kernel — [TOCS](https://doi.org/10.1145/3820892) (extension of EuroSys'25)
+
+## Anno ChatGPT 6 (2027)
