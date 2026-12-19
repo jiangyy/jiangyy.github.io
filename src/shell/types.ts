@@ -1,6 +1,6 @@
 // The contract at the heart of the framework. Everything apps touch lives here.
 // Apps depend only on `Command` + `Context`, never on xterm or the shell internals.
-import type { Term } from '../term/term';
+import type { TerminalPort } from '../term/types';
 import type { ContentStore } from '../content/store';
 import type { SessionInfo } from './session';
 
@@ -48,7 +48,7 @@ export interface HistoryAccess {
 
 export interface Context {
   readonly history: HistoryAccess;
-  readonly term: Term;
+  readonly term: TerminalPort;
   /** This tab’s virtual shell session, not the host operating system. */
   readonly session: SessionInfo;
   readonly store: ContentStore;

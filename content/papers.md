@@ -105,3 +105,5 @@
 - Visualinux: Visual debugging for the Linux kernel — [TOCS](https://doi.org/10.1145/3820892) (extension of EuroSys'25)
 
 ## Anno ChatGPT 6 (2027)
+
+- Everything you always wanted to know about spreadsheet input typecasting but were afraid to ask — *PACMPL (OOPSLA)*, accepted

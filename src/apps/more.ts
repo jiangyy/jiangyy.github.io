@@ -15,28 +15,30 @@ export const more: Command = {
   name: 'more',
   description: 'page a document or stdin: more [path]',
   async run(ctx, argv) {
+    const cmdName = argv[0] || 'more';
     const file = argv[1];
     let text: string | null = null;
     if (file) {
       const doc = ctx.store.get(resolvePath(file, ctx.cwd));
       if (!doc) {
-        ctx.stdout.print(`more: ${file}: no such file`);
-        return;
+        ctx.stderr.print(`${cmdName}: ${file}: no such file`);
+        return 1;
       }
       text = renderMarkdown(doc.body, ctx.term.cols);
     } else if (ctx.stdin) {
       text = ctx.stdin;
     }
     if (text === null) {
-      ctx.stdout.print('usage: more [path]');
-      return;
+      ctx.stderr.print(`usage: ${cmdName} [path]`);
+      return 1;
     }
     // Mid-pipe (not the last segment) there's no tty to take over — just pass through.
     if (!ctx.tty) {
       ctx.stdout.write(text);
-      return;
+      return 0;
     }
     await page(ctx, text);
+    return 0;
   },
 };
 
@@ -79,10 +81,14 @@ async function page(ctx: Parameters<Command['run']>[0], text: string): Promise<v
     if (e.ctrlKey && (e.key === 'd' || e.key === 'u' || e.key === '\x04' || e.key === '\x15'))
       e.preventDefault();
   };
-  window.addEventListener('keydown', swallow, true);
+  const hasWindow = typeof window !== 'undefined';
+  if (hasWindow) window.addEventListener('keydown', swallow, true);
 
   const STEP = 10; // lines per Ctrl-D / Ctrl-U
   let state = draw();
+  const offResize = s.onResize(() => {
+    state = draw();
+  });
   try {
     await new Promise<void>((resolve) => {
       const off = s.onKey((e) => {
@@ -125,12 +131,12 @@ async function page(ctx: Parameters<Command['run']>[0], text: string): Promise<v
         state = draw();
       });
     });
+    // Leave the content visible; drop the cursor just past it and clear below,
+    // so the returning shell prompt lands cleanly on the next line.
+    s.write(move(0, drawnRows) + ERASE_BELOW);
   } finally {
-    window.removeEventListener('keydown', swallow, true);
+    offResize();
+    if (hasWindow) window.removeEventListener('keydown', swallow, true);
+    s.release();
   }
-
-  // Leave the content visible; drop the cursor just past it and clear below,
-  // so the returning shell prompt lands cleanly on the next line.
-  s.write(move(0, drawnRows) + ERASE_BELOW);
-  s.release();
 }

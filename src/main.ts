@@ -1,6 +1,10 @@
 // Wiring: build the terminal, registry, store, shell; register /bin commands
 // AND one command per content document; wire navigation (history-based, so the
 // browser Back button works) and start the REPL.
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/400-italic.css';
+import '@fontsource/ibm-plex-mono/700.css';
+import '@fontsource/ibm-plex-mono/700-italic.css';
 import { TerminalView } from './display/terminal-view';
 import { createRegistry } from './shell/registry';
 import { Shell } from './shell/shell';
@@ -29,7 +33,15 @@ const store = createStore();
 for (const cmd of builtinApps) registry.register(cmd);
 for (const doc of store.all()) registry.register(docCommand(doc));
 
-shell = new Shell({ term, registry, store, initialCommand: initial });
+shell = new Shell({
+  term,
+  registry,
+  store,
+  initialCommand: initial,
+  onTitle: (title) => {
+    document.title = title;
+  },
+});
 
 // Back/Forward: run whatever page the history entry recorded.
 const onPopState = (e: PopStateEvent) => {
@@ -47,5 +59,6 @@ view.start();
 
 if (import.meta.hot) import.meta.hot.dispose(() => {
   window.removeEventListener('popstate', onPopState);
+  shell.dispose();
   view.dispose();
 });

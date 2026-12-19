@@ -15,12 +15,12 @@ import {
 } from '../term/ansi';
 import { wrapWords } from '../term/wrap';
 
-// Modern muted palette (256-color), light-background friendly.
+// Crisp 256-color accents tuned for Ghostty's dark #282c34 canvas.
 const C = {
-  heading: fg256(62), // muted indigo
-  bullet: fg256(242), // muted gray
+  heading: fg256(111), // soft sky-indigo
+  bullet: fg256(245), // muted gray
   border: fg256(244), // soft gray for code/quote rules
-  hr: fg256(252),
+  hr: fg256(239),
 };
 
 /**

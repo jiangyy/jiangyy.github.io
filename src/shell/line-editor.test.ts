@@ -5,18 +5,19 @@ import { Shell } from './shell';
 import { createRegistry } from './registry';
 import { builtinApps } from '../apps';
 
-Object.defineProperty(globalThis, 'document', { configurable: true, value: { title: '' } });
-import type { Term } from '../term/term';
+import type { TerminalPort } from '../term/types';
 
 async function setup(cols = 12, rows = 8) {
   const terminal = new headless.Terminal({ cols, rows, allowProposedApi: true });
   let input: (data: string) => void = () => {};
-  const term = {
+  const term: TerminalPort = {
     get cols() { return terminal.cols; }, get rows() { return terminal.rows; },
     onShellData(cb: (data: string) => void) { input = cb; return () => {}; },
     write(s: string) { terminal.write(s.replace(/(?<!\r)\n/g, '\r\n')); },
     print(s: string) { terminal.write((s + '\n').replace(/(?<!\r)\n/g, '\r\n')); },
-  } as unknown as Term;
+    clear() { terminal.clear(); },
+    takeOver() { throw new Error('unused'); },
+  };
   const registry = createRegistry();
   for (const cmd of builtinApps) registry.register(cmd);
   const shell = new Shell({ term, registry, store: { all: () => [], get: () => undefined, apps: () => [] } });

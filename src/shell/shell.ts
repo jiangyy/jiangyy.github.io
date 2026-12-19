@@ -1,7 +1,7 @@
 // The REPL: prompt → line-edit user input → parse → run command (with pipes)
 // → repeat. Owns the cwd, a tiny virtual FS view (/bin = commands, root = docs),
 // and an in-line editor (history, cursor movement).
-import type { Term } from '../term/term';
+import type { TerminalPort } from '../term/types';
 import type { ContentStore } from '../content/store';
 import type { Context, DirEntry, Registry, StdOut } from './types';
 import { parsePipeline } from './parser';
@@ -12,11 +12,13 @@ import { resolvePath } from './path';
 import { prevClusterStart, nextClusterEnd } from '../term/ansi';
 
 export interface ShellDeps {
-  term: Term;
+  term: TerminalPort;
   registry: Registry;
   store: ContentStore;
   /** Command to run once on start (e.g. the homepage). */
   initialCommand?: string;
+  /** Called whenever a non-empty command runs so the host can update window title, etc. */
+  onTitle?: (title: string) => void;
 }
 
 /** Longest common prefix of a set of strings. */
@@ -30,10 +32,11 @@ function commonPrefix(arr: string[]): string {
 }
 
 export class Shell {
-  private readonly term: Term;
+  private readonly term: TerminalPort;
   private readonly registry: Registry;
   private readonly store: ContentStore;
   private readonly initialCommand?: string;
+  private readonly onTitle?: (title: string) => void;
   private session = new ShellSession();
   lastExitStatus = 0;
   private cwd = ''; // '' = root '/'
@@ -44,33 +47,42 @@ export class Shell {
   private cursor = 0;
   private history: string[] = [];
   private histIdx = -1;
-  private resolveLine?: (line: string) => void;
+  private resolveLine?: (line: string | null) => void;
+  private cleanups: Array<() => void> = [];
+  private disposed = false;
 
   constructor(deps: ShellDeps) {
     this.term = deps.term;
     this.registry = deps.registry;
     this.store = deps.store;
     this.initialCommand = deps.initialCommand;
+    this.onTitle = deps.onTitle;
   }
 
   /** Build the prompt from the current cwd ('/' at root, else /bin etc). */
   private promptFor(): { text: string; width: number } {
     const loc = '/' + this.cwd; // cwd is '' at root → '/'
     return {
-      text: `\x1b[38;5;62mjyy\x1b[0m:\x1b[38;5;33m${loc}\x1b[0m\x1b[38;5;244m$\x1b[0m `,
+      text: `\x1b[38;5;111mjyy\x1b[0m:\x1b[38;5;114m${loc}\x1b[0m\x1b[38;5;245m$\x1b[0m `,
       width: `jyy:${loc}$ `.length,
     };
   }
 
-  /** Start the read/eval loop. Never returns. */
+  /** Start the read/eval loop. Resolves when `dispose()` is called. */
   async start(): Promise<void> {
-    this.term.onShellData((d) => this.onData(d));
+    this.cleanups.push(this.term.onShellData((d) => this.onData(d)));
+    if (this.term.onShellResize) {
+      this.cleanups.push(this.term.onShellResize(() => {
+        if (!this.resolveLine || this.disposed) return;
+        this.redraw();
+      }));
+    }
     if (this.initialCommand) {
       const { text } = this.promptFor();
       this.term.write(text + this.initialCommand + '\r\n');
       await this.execute(this.initialCommand);
     }
-    for (;;) {
+    while (!this.disposed) {
       this.buffer = '';
       this.cursor = 0;
       this.histIdx = -1;
@@ -80,8 +92,20 @@ export class Shell {
       this.inputDisplay.reset();
       this.redraw();
       const line = await this.readLine();
+      if (line === null || this.disposed) break;
       await this.execute(line);
     }
+  }
+
+  /** Stop the REPL loop and release terminal listeners. */
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    for (const off of this.cleanups) off();
+    this.cleanups = [];
+    const r = this.resolveLine;
+    this.resolveLine = undefined;
+    r?.(null);
   }
 
   /** Run a command string exactly as if the user typed it (used by buttons). */
@@ -96,8 +120,8 @@ export class Shell {
     r(command);
   }
 
-  private readLine(): Promise<string> {
-    return new Promise<string>((resolve) => {
+  private readLine(): Promise<string | null> {
+    return new Promise<string | null>((resolve) => {
       this.resolveLine = resolve;
     });
   }
@@ -144,7 +168,7 @@ export class Shell {
       this.lastExitStatus = 2;
       return;
     }
-    document.title = `~jyy: ${trimmed}`;
+    this.onTitle?.(`~jyy: ${trimmed}`);
     let stdin = '';
     for (let i = 0; i < segments.length; i++) {
       const argv = segments[i];

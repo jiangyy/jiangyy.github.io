@@ -22,4 +22,4 @@
 - This page doubles as a shell.
   Try: `bio`, `help`, `tree bin/ | less`.
 
-Last update: {{ displayDate(2026, 11, 15) }}
+Last update: {{ displayDate(2026, 12, 19) }}

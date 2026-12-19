@@ -11,27 +11,9 @@ import { terminalAppearance } from '../display/theme';
 import { FitAddon } from '@xterm/addon-fit';
 import { Unicode11Addon } from '@xterm/addon-unicode11';
 import '@xterm/xterm/css/xterm.css';
+import type { KeyEvent, TermSize, TerminalPort, TuiSession } from './types';
 
-export interface KeyEvent {
-  key: string;
-  domEvent: KeyboardEvent;
-}
-export interface TermSize {
-  cols: number;
-  rows: number;
-}
-
-/** Control surface handed to a TUI app while it owns the terminal. */
-export interface TuiSession {
-  readonly cols: number;
-  readonly rows: number;
-  write(s: string): void;
-  clear(): void;
-  onKey(cb: (e: KeyEvent) => void): () => void;
-  onResize(cb: (size: TermSize) => void): () => void;
-  /** Return control to the shell. */
-  release(): void;
-}
+export type { KeyEvent, TermSize, TerminalPort, TuiSession };
 
 /** If `target` is an internal same-page link, return its command slug; else null. */
 function internalPage(target: string): string | null {
@@ -47,11 +29,12 @@ function internalPage(target: string): string | null {
   return null;
 }
 
-export class Term {
+export class Term implements TerminalPort {
   readonly xterm: Terminal;
   private fitAddon = new FitAddon();
   private mode: 'shell' | 'tui' = 'shell';
   private shellDataCb?: (d: string) => void;
+  private shellResizeCb?: (size: TermSize) => void;
   private tuiKeyCb?: (e: KeyEvent) => void;
   private tuiResizeCb?: (size: TermSize) => void;
   private cleanups: Array<() => void> = [];
@@ -59,8 +42,12 @@ export class Term {
 
   constructor(host: HTMLElement, onNavigate?: (cmd: string) => void) {
     this.onNavigate = onNavigate;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     this.xterm = new Terminal({
       ...terminalAppearance,
+      cursorBlink: prefersReducedMotion ? false : terminalAppearance.cursorBlink,
       allowProposedApi: true,
       linkHandler: {
         allowNonHttpProtocols: true,
@@ -80,6 +67,7 @@ export class Term {
 
     this.xterm.loadAddon(this.fitAddon);
     this.xterm.open(host);
+    this.hardenInputHelper();
 
     try {
       // Wide-character (CJK / emoji) width handling.
@@ -101,8 +89,24 @@ export class Term {
 
     const d3 = this.xterm.onResize(({ cols, rows }) => {
       if (this.mode === 'tui') this.tuiResizeCb?.({ cols, rows });
+      else this.shellResizeCb?.({ cols, rows });
     });
     this.cleanups.push(() => d3.dispose());
+  }
+
+  /** Suppress browser/IME/extension overlays on xterm's hidden helper textarea. */
+  private hardenInputHelper() {
+    const ta = this.xterm.textarea;
+    if (!ta) return;
+    ta.setAttribute('autocomplete', 'off');
+    ta.setAttribute('autocorrect', 'off');
+    ta.setAttribute('autocapitalize', 'off');
+    ta.setAttribute('spellcheck', 'false');
+    ta.setAttribute('data-gramm', 'false');
+    ta.setAttribute('data-gramm_editor', 'false');
+    ta.setAttribute('data-enable-grammarly', 'false');
+    ta.setAttribute('data-1p-ignore', 'true');
+    ta.setAttribute('data-lpignore', 'true');
   }
 
   get cols() {
@@ -135,6 +139,14 @@ export class Term {
     this.shellDataCb = cb;
     return () => {
       if (this.shellDataCb === cb) this.shellDataCb = undefined;
+    };
+  }
+
+  /** Shell-mode resize notifications. Returns an unsubscribe. */
+  onShellResize(cb: (size: TermSize) => void): () => void {
+    this.shellResizeCb = cb;
+    return () => {
+      if (this.shellResizeCb === cb) this.shellResizeCb = undefined;
     };
   }
 
