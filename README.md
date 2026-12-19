@@ -63,13 +63,16 @@ click the buttons on top — they just inject a command.
 
 ## Display ownership
 
-`display/theme.ts` holds the original xterm font and palette settings.
+`display/theme.ts` holds the xterm font and Ghostty-inspired palette settings.
 `TerminalView` owns initial fitting, resize observation, font-ready reveal and
 cleanup. `Term` owns the xterm DOM renderer, addons, input and TUI sessions;
 `main.ts` wires navigation, shell startup and disposal.
 
-The existing CSS and SVG effects remain in `public/style.css` and `index.html`,
-unchanged. The refactor adds no canvas, WebGL, snapshot or resampling pipeline.
+Styling lives in `public/style.css` and `index.html`, with `.xterm-rows`
+non-interactive so mobile touch gestures land on the stable `.xterm-screen`
+surface. The build also emits plain-text Markdown mirrors (`/<slug>.md`),
+`/llms.txt`, `/llms-full.txt`, `/robots.txt`, and `/sitemap.xml` for `curl`
+readers and automated content discovery.
 
 ## Command compatibility
 

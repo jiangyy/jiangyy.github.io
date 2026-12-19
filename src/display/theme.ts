@@ -3,7 +3,7 @@ import type { ITerminalOptions } from '@xterm/xterm';
 /** Ghostty-inspired default terminal palette and font settings. */
 export const terminalAppearance = {
   fontFamily:
-    '"IBM Plex Mono", "Maple Mono", "Fira Code", "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, ' +
+    '"IBM Plex Mono", "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, ' +
     '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", ' +
     '"Apple Color Emoji", "Segoe UI Emoji", monospace',
   fontSize: 16,

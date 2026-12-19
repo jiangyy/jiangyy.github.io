@@ -6,21 +6,6 @@
   --border: rgba(255, 255, 255, 0.09);
 }
 
-@font-face {
-  font-family: "Maple Mono";
-  src: url("/fonts/MapleMono.woff2") format("woff2");
-  font-weight: 300 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Maple Mono";
-  src: url("/fonts/MapleMono-Italic.woff2") format("woff2");
-  font-weight: 300 700;
-  font-style: italic;
-  font-display: swap;
-}
-
 * { box-sizing: border-box; }
 
 html, body {
@@ -28,7 +13,7 @@ html, body {
   height: 100%;
   background: var(--page-bg);
   color: var(--fg);
-  font-family: "IBM Plex Mono", "Maple Mono", "Fira Code", "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  font-family: "IBM Plex Mono", "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -138,6 +123,12 @@ html, body {
     padding: 12px 8px 22px 8px;
     border-radius: 6px;
   }
+}
+
+noscript {
+  display: block;
+  white-space: pre-wrap;
+  padding: 16px;
 }
 
 @media (prefers-reduced-motion: reduce) {

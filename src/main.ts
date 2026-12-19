@@ -17,7 +17,11 @@ const termScreen = document.getElementById('term-screen');
 if (!termHost || !termScreen) throw new Error('missing #term-host/#term-screen');
 
 const commandFromHash = () => location.hash.replace(/^#/, '').trim();
-const initial = commandFromHash() || 'index';
+const commandFromPath = () => {
+  const slug = location.pathname.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '');
+  return slug && slug !== 'index' ? slug : '';
+};
+const initial = commandFromHash() || commandFromPath() || 'index';
 
 let shell: Shell;
 // Internal links push a history entry (so Back works) and run the command.
