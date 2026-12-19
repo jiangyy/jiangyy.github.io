@@ -1,11 +1,9 @@
 :root {
-  color-scheme: light;
-  --bg: #fafafa;
-  --fg: #2e3338;
-  --border: #d0d7de;
-  /* CRT overlay tuning — strength of the texture layer over the terminal. */
-  --crt-scan: rgba(0, 0, 0, 0.03);
-  --crt-vignette: rgba(0, 0, 0, 0.13);
+  color-scheme: dark;
+  --page-bg: #181a1f;
+  --bg: #282c34;
+  --fg: #eef0f4;
+  --border: rgba(255, 255, 255, 0.09);
 }
 
 @font-face {
@@ -31,9 +29,11 @@
 html, body {
   margin: 0;
   height: 100%;
-  background: var(--bg);
+  background: var(--page-bg);
   color: var(--fg);
-  font-family: "Maple Mono", "Fira Code", "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  font-family: "IBM Plex Mono", "Maple Mono", "Fira Code", "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 #app {
@@ -48,8 +48,11 @@ html, body {
   flex: 1;
   min-height: 0;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--bg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 20px 60px rgba(0, 0, 0, 0.45);
   /* Spacing between the terminal content and the rounded frame; extra bottom
      padding also absorbs sub-pixel row overflow so the last line isn't
      clipped by overflow:hidden. */
@@ -69,69 +72,46 @@ html, body {
 #term-host.ready { opacity: 1; }
 
 /* xterm mount point — padding-free so its measured width is exactly the
-   terminal area (no phantom columns from the frame's padding). The smudge
-   filter is applied here, to the actual terminal pixels (foreground text). */
+   terminal area (no phantom columns from the frame's padding). */
 #term-screen {
   height: 100%;
-  filter: url(#crt-smudge);
 }
 #term-screen .xterm { height: 100%; }
 
-/* Enable OpenType ligatures consistently. Chrome doesn't enable them by
-   default for this font while Safari does, so the italic 'll' (and
-   programming ligatures like =>, ==) only showed in Safari. Maple Mono's
-   ligatures are width-stable, so they don't break xterm's cell alignment. */
+/* Keep xterm's hidden input textarea invisible without overriding its cursor
+   positioning (so IME composition stays anchored to the terminal cursor). */
+#term-screen .xterm-helper-textarea {
+  caret-color: transparent;
+  color: transparent;
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+#term-screen .composition-view {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* Enable OpenType contextual features consistently across browsers. */
 #term-screen .xterm-rows,
 #term-screen .xterm-rows span {
   font-feature-settings: "liga" 1, "calt" 1;
 }
 
-/* CRT overlay — a pure visual layer above the terminal. It never distorts the
-   pixels beneath (no SVG filter / displacement), so there's no ghost, no
-   Safari breakage, and text stays crisp. pointer-events:none keeps input and
-   selection reaching xterm. */
-#term-host::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 10;
-  /* Scanlines: the CRT phosphor mask ("颗粒" grain). */
-  background: repeating-linear-gradient(
-    to bottom,
-    var(--crt-scan) 0 1px,
-    transparent 1px 3px
-  );
-  mix-blend-mode: multiply;
-}
-#term-host::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 11;
-  /* Vignette: edges fall off, reading as curved glass depth without warping. */
-  background: radial-gradient(
-    ellipse 120% 120% at 50% 50%,
-    transparent 55%,
-    var(--crt-vignette) 100%
-  );
-}
-
-/* Visible scrollbars on the light theme (xterm's default thumb vanishes on white). */
+/* Subtle dark scrollbar matching Ghostty's surface. */
 .xterm-viewport {
   scrollbar-width: thin;
-  scrollbar-color: #c0c7cf transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }
 .xterm-viewport::-webkit-scrollbar { width: 10px; }
 .xterm-viewport::-webkit-scrollbar-track { background: transparent; }
 .xterm-viewport::-webkit-scrollbar-thumb {
-  background: #c0c7cf;
+  background: rgba(255, 255, 255, 0.16);
   border-radius: 5px;
 }
-.xterm-viewport::-webkit-scrollbar-thumb:hover { background: #a8afb7; }
+.xterm-viewport::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
 
 /* Phones: the home ASCII banner needs ~35 cols. The default frame paddings eat
    too much horizontal space on a narrow screen and force the banner to wrap,
@@ -142,5 +122,12 @@ html, body {
   #term-host {
     padding: 12px 8px 22px 8px;
     border-radius: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #term-host {
+    transition: none;
+    filter: none;
   }
 }
