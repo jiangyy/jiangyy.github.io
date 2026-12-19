@@ -23,9 +23,6 @@
 
 * { box-sizing: border-box; }
 
-/* Zero-size SVG that only hosts <defs> (the grain filter). Kept out of layout. */
-.defs-only { position: absolute; width: 0; height: 0; overflow: hidden; }
-
 html, body {
   margin: 0;
   height: 100%;
@@ -38,6 +35,7 @@ html, body {
 
 #app {
   height: 100vh;
+  height: 100dvh;
   display: flex;
   justify-content: center;
   padding: 12px;
@@ -58,6 +56,7 @@ html, body {
      clipped by overflow:hidden. */
   padding: 16px 18px 28px 18px;
   overflow: hidden;
+  overscroll-behavior: contain;
   /* Cap at ~80 columns. Padding lives on this outer frame; xterm mounts in
      the padding-free #term-screen below, so FitAddon measures only the
      content width (80ch) — otherwise it counts the padding as extra columns
@@ -77,6 +76,21 @@ html, body {
   height: 100%;
 }
 #term-screen .xterm { height: 100%; }
+
+/* Architectural separation between paint layer and hit-test layer:
+   xterm's DOM renderer replaces <span> nodes inside .xterm-rows whenever a row
+   redraws (e.g. after 1 line of scroll). Per the Touch Events spec, a touch
+   gesture keeps dispatching touchmove to its original touchstart target even
+   after that node is detached — stopping bubbling to .xterm. Making .xterm-rows
+   non-interactive keeps it a pure paint layer so every touch/pointer gesture
+   lands on the permanent .xterm-screen hit-test surface. */
+#term-screen .xterm-screen {
+  touch-action: pinch-zoom;
+}
+#term-screen .xterm-rows,
+#term-screen .xterm-rows * {
+  pointer-events: none;
+}
 
 /* Keep xterm's hidden input textarea invisible without overriding its cursor
    positioning (so IME composition stays anchored to the terminal cursor). */
@@ -102,6 +116,7 @@ html, body {
 
 /* Subtle dark scrollbar matching Ghostty's surface. */
 .xterm-viewport {
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }
@@ -128,6 +143,5 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   #term-host {
     transition: none;
-    filter: none;
   }
 }
