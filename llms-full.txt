@@ -1,0 +1,342 @@
+# 蒋炎岩 jyy@nju.edu.cn
+
+```plain
+▌ ▌                ▜▘▗
+▝▞▝▀▖▛▀▖▌ ▌▝▀▖▛▀▖  ▐ ▄ ▝▀▖▛▀▖▞▀▌
+ ▌▞▀▌▌ ▌▚▄▌▞▀▌▌ ▌ ▌▐ ▐ ▞▀▌▌ ▌▚▄▌
+ ▘▝▀▘▘ ▘▗▄▘▝▀▘▘ ▘ ▝▘ ▀▘▝▀▘▘ ▘▗▄▘
+```
+
+
+**Associate Professor** · [School of Computer Science](https://cs.nju.edu.cn/) · [Nanjing University](https://www.nju.edu.cn/)
+**Tech Lead** · [Cosmic Dawn AI](https://cosmicdawnai.com/)
+
+> 👤 [Bio](/bio.md) · 📚 [Papers](/papers.md) · 👥 [Team](/team.md)
+> 🧭 [Wiki](https://jyywiki.cn/) · 📰 [Zhihu](https://www.zhihu.com/people/jiang-yan-yan-75) · 📕 [Rednote](https://www.xiaohongshu.com/user/profile/5c24f0850000000005012295)
+>
+> Room 0b1111111111, CST Building
+> Nanjing University Xianlin Campus
+
+*I build agentic AI systems that power test-time scaling toward the broader horizon of general intelligence*. At Nanjing University, I work on agent-native construction of software; at Cosmic Dawn, I’m building AgentOS.
+
+- This page doubles as a shell.
+  Try: `bio`, `help`, `tree bin/ | less`.
+
+Last update: Sat Dec 19 2026
+
+---
+
+# Bio
+
+I'm an Associate Professor of Computer Science at Nanjing University, where I also received my BS in 2011 and PhD in 2017 (advisors: [Chang Xu](https://cs.nju.edu.cn/changxu/), [Xiaoxing Ma](https://ics.nju.edu.cn/~xxm/), and [Jian Lyu](https://cs.nju.edu.cn/58/2a/c2639a153642/page.htm)). In 2015, I spent a memorable half-year at the Ohio State, working with [Feng Qin](https://u.osu.edu/fengqin/) and happily becoming a Buckeye.
+
+I'm now working on *agentic AI systems and technologies behind test-time scaling*, with general intelligence as the broader horizon, both at [Nanjing University](https://cs.nju.edu.cn) and [Cosmic Dawn AI](https://cosmicdawnai.com/). Before the LLM era, I worked on systems software and software automation: operating system kernels, compilers, virtual machines, middleware, and the machinery through which software constructs and transforms itself.
+
+In Fall 2026, I first taught *[Generative Software Engineering](https://jyywiki.cn/GSE/2026/)*, a course that explores how software systems are built and rethinks the way we build them. I'll discontinue the *Operating Systems* and Project-N (proudly with Zihao Yu), which grew beyond the classroom, receiving more than 5,000,000 views, and supported by the *Hitchhiker’s Guide to OS* [paper](https://www.usenix.org/conference/atc23/presentation/jiang-yanyan).
+
+Competitive programming was once a part of my life. I won first prizes in regional contests, placed second in the 2012 Tencent Hackathon, and competed in the 2009 ACM-ICPC World Finals. I later spent 20 years setting problems for the Jiangsu Provincial Programming Competition, eventually serving as technical committee chair (now retired), and served for three years on the TC of the Asia-Pacific Informatics Olympiad.
+
+---
+
+# Papers
+
+## Pre-LLM Era
+
+### 2013
+
+- DPAC: Dynamic program analysis of concurrent Java programs — [Middleware Doctoral'13](https://doi.org/10.1145/2541534.2541591)
+
+### 2014
+
+- CARE: Cache guided deterministic replay for concurrent Java programs — [ICSE'14](https://doi.org/10.1145/2568225.2568236)
+- User guided automation for testing mobile apps — [APSEC'14](https://doi.org/10.1109/APSEC.2014.13)
+- GAIN: GPU-based constraint checking for context consistency — [APSEC'14](https://doi.org/10.1109/APSEC.2014.55)
+
+### 2015
+
+- Optimistic shared memory dependence tracing — [ASE'15](https://doi.org/10.1109/ASE.2015.11)
+- ABC: Accelerated building of C/C++ projects — [APSEC'15](https://doi.org/10.1109/APSEC.2015.27)
+- Concolic metamorphic debugging — [COMPSAC'15](https://doi.org/10.1109/COMPSAC.2015.79)
+- CoseDroid: Effective computation- and sensing-offloading for Android apps — [COMPSAC'15](https://doi.org/10.1109/COMPSAC.2015.120)
+- Facilitating reusable automated testing for Android apps — [Internetware'15](https://doi.org/10.1145/2875913.2875937)
+
+### 2016
+
+- Crash consistency validation made easy — [FSE'16](https://doi.org/10.1145/2950290.2950327)
+- Online shared memory dependence reduction via bisectional coordination — [FSE'16](https://doi.org/10.1145/2950290.2950326)
+- Effectively manifesting concurrency bugs in Android apps — [APSEC'16](https://doi.org/10.1109/APSEC.2016.038)
+- Testing Android apps via guided gesture event generation — [APSEC'16](https://doi.org/10.1109/APSEC.2016.037)
+- Hybrid CPU-GPU constraint checking: Towards efficient context consistency — [IST](https://doi.org/10.1016/j.infsof.2015.10.003)
+
+### 2017
+
+- Understanding shared memory dependences — PhD Thesis, NJU (CCF Doctoral Dissertation Award 🏆)
+- Approaches to obtaining shared memory dependences: A survey — [JoS (CN)](https://doi.org/10.13328/j.cnki.jos.005193)
+- RepDroid: Automated Android repackaging detection — [ICPC'17](https://doi.org/10.1109/ICPC.2017.16)
+
+### 2018
+
+- ReScue: Crafting regular expression DoS attacks — [ASE'18](https://doi.org/10.1145/3238147.3238159) (SIGSOFT Distinguished 🏆)
+- Testing multithreaded programs via thread speed control — [ESEC/FSE'18](https://doi.org/10.1145/3236024.3236077)
+- AATT+: Manifesting concurrency bugs in Android apps — [SCP](https://doi.org/10.1016/j.scico.2018.03.008)
+- Automating object transformations for dynamic software updating — [ECOOP'18](https://doi.org/10.4230/LIPIcs.ECOOP.2018.19)
+- Needle: Detecting code plagiarism on student submissions — [TURC/SIGCSE China'18](https://doi.org/10.1145/3210713.3210724)
+- LESdroid: Detecting exported service leaks of Android apps — [ICPC'18](https://doi.org/10.1145/3196321.3196336)
+
+### 2019
+
+- Automatic self-validation for code coverage profilers — [ASE'19](https://doi.org/10.1109/ASE.2019.00018)
+- Understanding exception-related bugs in large-scale cloud systems — [ASE'19](https://doi.org/10.1109/ASE.2019.00040)
+- Characterizing inefficient image displaying issues in Android apps — [SANER'19](https://doi.org/10.1109/SANER.2019.8668030)
+- Automatic test input generation for Android apps — [Sci. Sin. (CN)](https://doi.org/10.1360/N112019-00003)
+- Highs and lows in my PhD journey — *CCF Commun. (CN)* (Invited for CCF Doctoral Dissertation 🏆)
+
+### 2020
+
+- Testing file system implementations on layered models — [ICSE'20](https://doi.org/10.1145/3377811.3380350)
+- ComboDroid: High-quality test inputs via use case combinations — [ICSE'20](https://doi.org/10.1145/3377811.3380382)
+- WARDER: Spreadsheet defect detection via validity-based clustering — [JSS](https://doi.org/10.1016/j.jss.2020.110615)
+- Perspectives on search strategies in automated test input generation — [FCS](https://doi.org/10.1007/s11704-019-8281-3)
+
+### 2021
+
+- Synthesizing object state transformers for dynamic software updates — [ICSE'21](https://doi.org/10.1109/ICSE43902.2021.00103) (SIGSOFT Distinguished & European Best 🏆)
+- Timely and accurate detection of model deviation — [ESEC/FSE'21](https://doi.org/10.1145/3468264.3468548)
+- On interleaving space exploration of multi-threaded programs — [FCS](https://doi.org/10.1007/s11704-020-9501-6)
+- Automatic performance testing for image displaying in Android apps — [APSEC'21](https://doi.org/10.1109/APSEC53868.2021.00039)
+- Transferable multilevel attention neural network for accurate prediction of quantum chemistry properties — [JCIM](https://doi.org/10.1021/acs.jcim.0c01224)
+
+## Anno ChatGPT 1 (2022)
+
+- Push-button synthesis of watch companions for Android apps — [ICSE'22](https://doi.org/10.1145/3510003.3510056)
+- Cross-device record and replay for Android apps — [ESEC/FSE'22](https://doi.org/10.1145/3540250.3549083)
+- Detecting non-crashing functional bugs via deep-state differential analysis — [ESEC/FSE'22](https://doi.org/10.1145/3540250.3549170)
+- GUI event-based record and replay for Android apps: A survey — [JoS (CN)](https://doi.org/10.13328/j.cnki.jos.006551)
+
+## Anno ChatGPT 2 (2023)
+
+- The hitchhiker's guide to operating systems — *USENIX ATC'23*
+- Validating JIT compilers via compilation space exploration — [SOSP'23](https://doi.org/10.1145/3600006.3613140) (Best Paper 🏆)
+
+## Anno ChatGPT 3 (2024)
+
+- The Mutators Reloaded: Fuzzing compilers with LLM-generated mutation operators — [ASPLOS'24](https://doi.org/10.1145/3622781.3674171)
+- Towards life-long software self-validation in production — [Internetware'24](https://doi.org/10.1145/3671016.3671382)
+- Understanding and detecting inefficient image displaying in Android apps — [JCST](https://doi.org/10.1007/s11390-022-1670-3)
+- Programming by example made easy — [TOSEM](https://doi.org/10.1145/3607185)
+
+## Anno ChatGPT 4 (2025)
+
+- Understanding the Linux kernel, visually — [EuroSys'25](https://doi.org/10.1145/3689031.3696095) (Best Student Paper 🏆)
+- Unveiling cross-checking opportunities in Verilog compilers — [TODAES](https://doi.org/10.1145/3715325)
+- Validating JIT compilers via compilation space exploration — [TOCS](https://doi.org/10.1145/3715102) (extension of SOSP'23)
+- Question selection for multi-modal code search synthesis — [TSE](https://doi.org/10.1109/TSE.2025.3565387)
+- Validity-preserving delta debugging via generator trace reduction — [TOSEM](https://doi.org/10.1145/3705305)
+- NexusSym: Marrying symbolic path finders with large language models — [ASEJ](https://doi.org/10.1007/s10515-025-00529-1)
+- Semantic aware greybox compiler fuzzing — *JoS (CN)*
+- System support for ubiquitous human-cyber-physical-fusion apps — [SCIS (CN)](https://doi.org/10.1360/SSI-2024-0338)
+- Deep learning-based software engineering: Progress, challenges, and opportunities — [SCIS](https://doi.org/10.1007/s11432-023-4127-5) (authored §10 bug finding)
+- Evolving beyond pressure: RL-enhanced camera launch for resource-critical scenarios — [PACMI @ SOSP'25](https://doi.org/10.1145/3766882.3767170)
+- Data knows what the app needs: An intelligent resource watermark for mobile systems — [PACMI @ SOSP'25](https://doi.org/10.1145/3766882.3767185)
+
+## Anno ChatGPT 5 (2026)
+
+- Streamlining repository tasks with effective snippet retrieval — [TOSEM](https://doi.org/10.1145/3821433)
+- Visualinux: Visual debugging for the Linux kernel — [TOCS](https://doi.org/10.1145/3820892) (extension of EuroSys'25)
+
+## Anno ChatGPT 6 (2027)
+
+- Everything you always wanted to know about spreadsheet input typecasting but were afraid to ask — *PACMPL (OOPSLA)*, accepted
+
+---
+
+# Team
+
+## PhD
+
+- [Hanzhi Liu 刘瀚之](https://jm233333.github.io/) (2020)
+- Yike Zhou 周意可 (2021)
+- Jiayi Wang 王加益 (2021)
+- Peili Gao 高培立 (2023)
+- Chaoyi Zhao 赵超懿 (2023)
+- Senqi Tan 谭森琪 (2024)
+- [Yixuan Cao 曹弈轩](https://cao-wuhui.github.io/) (2026)
+- Shuran Liu 刘舒然 (2027)
+
+## Master
+
+- Yunfan Cao 曹云帆 (2024)
+- Zijian Zang 臧子健 (2024)
+- Jiayun Chen 陈嘉昀 (2025)
+- Xiaoci Lin 林小词 (2026)
+- Xuntao Chi 池训涛 (2026)
+
+> Looking for students excited to try crazy ideas and get hands dirty.
+> 👥 [Alumni](/alumni.md)
+
+---
+
+# Alumni
+
+### 2018
+
+- [Zhanshuai Meng 孟占帅](https://cs.nju.edu.cn/zhanshuaimeng/) (MSc → Ant Financial), co-advisors: Chang Xu, Xiaoxing Ma
+- [Jiarong Wu 吴嘉荣](http://home.cse.ust.hk/~jwubf/) (BSc → HKUST PhD)
+
+### 2019
+
+- [Yang Cao 曹阳](https://cs.nju.edu.cn/yangcao/) (MSc → ByteDance), co-advisors: Chang Xu, Xiaoxing Ma
+- [Yuju Shen 沈宇桔](https://cs.nju.edu.cn/yuju/) (MSc → NetEase Games), co-advisor: Chang Xu
+- Zhao Gang 刚昭 (BSc → UCSD MSc)
+- Mingjie Shen 沈明杰 (BSc → Purdue PhD)
+
+### 2020
+
+- [Yi Liu 刘毅](https://cs.nju.edu.cn/yiliu/) (MSc → Ant Financial), co-advisor: Chang Xu
+- Shaoyuan Chen 陈劭源 (BSc → Tsinghua PhD)
+- Shixuan Zhao 赵士轩 (BSc → Ohio State PhD)
+
+### 2021
+
+- [Dongjie Chen 陈冬杰](https://midwinter1993.github.io/) (PhD → Huawei), co-advisors: Chang Xu, Xiaoxing Ma
+- Enmeng Liu 刘恩萌 (BSc → UToronto MSc)
+- Yifan Pei 裴一凡 (BSc → UMich MSc)
+
+### 2022
+
+- Wenjie Li (PhD → Anhui Normal U Faculty), co-advisors: Chang Xu, Jun Ma
+- Jue Wang 王珏 (PhD → Huawei), co-advisors: Chang Xu, Xiaoxing Ma, Jian Lu
+- Mingyao Wang 王铭瑶 (BSc → NJU MSc)
+- Chenyuan Yang 杨晨源 (BSc → UIUC PhD)
+- Yifan Zhao 赵逸凡 (BSc → SJTU MSc)
+
+### 2023
+
+- [Cong Li 李聪](https://connglli.github.io/) (PhD → Ant Financial), co-advisor: Chang Xu
+- Yiding Li 李一丁 (MSc → Microsoft)
+- Yaoming Wen 温耀铭 (MSc → Microsoft)
+- Yicheng Huang 黄奕诚 (MSc → Civil Servant), co-advisor: Chang Xu
+
+### 2024
+
+- Daohan Qu 屈道涵 (MSc → ByteDance), co-advisor: Chang Xu
+- Tianyun Zhang 张天昀 (MSc → Kunshan High School), co-advisor: Chang Xu
+
+### 2025
+
+- Xianfei Ou 欧先飞 (PhD → Huawei), co-advisor: Chang Xu
+
+### 2026
+
+- Zesen Liu 刘泽森 (MSc → UT Austin)
+
+---
+
+# Help
+
+This site is a terminal. Run `index`, `bio`, or `papers` to open a formatted
+page. Tools live in `/bin`; text tools read the stored Markdown as plain text.
+
+## commands
+
+- `ls [-laAhSrRFpd1] [path...]` list files and directories
+- `echo [-nEe] [text...]` print text (`-n` omits newline; `-e` enables escapes)
+- `cat [-etuv] [file...]` concatenate files or stdin; show line ends/tabs/controls
+- `head [-n N | -c N | -N] [-qv] [file...]` first lines or UTF-8 bytes
+- `tail [-n N | -c N | -N] [-qv] [file...]` last lines or bytes; `+N` starts at position N
+- `wc [-lwmcL] [file...]` count newlines, words, characters, bytes, or longest line
+- `grep [-FivnxclLqHh] [-e text]... [-m N] [text] [file...]` search literal text
+- `find [path...] [-name glob] [-type f|d] [-mindepth N] [-maxdepth N]` walk directories
+- `sort [-nrufbsCc] [-k N[,M]] [-t char] [file...]` sort lines, numerically or by fields
+- `uniq [-cdui] [-f N] [-s N] [-w N] [file]` group adjacent equal lines
+- `cut (-b list | -c list | -f list) [-d char] [-s] [file...]` extract bytes, characters or fields
+- `tr [-cds] set1 [set2]` translate, delete or squeeze stdin characters
+- `printf format [args...]` formatted output, without an automatic newline
+- `basename [-a] [-s suffix] path`, `dirname path...` split path names
+- `realpath [-em] path...` normalize absolute virtual paths
+- `stat [-c format] path...` inspect virtual file metadata
+- `du [-abchks] [-d N] [path...]` total stored content size
+- `history [N]` list recent commands (`-c` clears, `-d N` deletes an entry)
+- `tree [path]` draw the filesystem as a tree
+- `more [path]`, `less [path]` page formatted content or stdin (space/b/q)
+- `cd [dir]`, `pwd` change or show the working directory
+- `ps [-ef] [-p PID] [-o fields]` list this tab's virtual shell processes
+- `neofetch [--off] [--stdout]` show site/session information and an ASCII logo
+- `clear` clear the screen
+- `exit` return to the home page (also Ctrl-D on an empty line)
+
+## examples
+
+- `ls -l` shows permissions and sizes; `ls -lhS` uses readable sizes, largest first.
+- `ls -aR` includes hidden entries and visits subdirectories.
+- `echo -e 'one\ntwo' | wc -l` prints and counts two lines.
+- `cat bio | head -n 5` prints the first five lines of Markdown.
+- `tail -n +3 papers` starts at the third line.
+- `wc -lwmc bio papers` counts each file and prints a total.
+- `grep -in 'software' bio` searches without case sensitivity and shows line numbers.
+- `grep -v -e 'AI' -e 'software' bio` excludes lines containing either phrase.
+- `grep -c '2026' papers` counts matching lines.
+- `find . -iname '*paper*' -type f` searches names without case sensitivity.
+- `find . -maxdepth 1 -type d` lists directories at most one level down.
+
+- `printf '%s\n' banana apple banana | sort | uniq -c` counts sorted duplicates.
+- `printf 'name:score\njyy:42\n' | cut -d: -f1` extracts the first field.
+- `echo hello | tr '[:lower:]' '[:upper:]'` converts text to uppercase.
+- `stat -c '%n %s bytes' team`, `du -bh` inspect content sizes.
+- `history 10`, `!!`, `!3` list and rerun previous commands.
+
+## details
+
+`ls -l` uses read-only virtual permissions and UTF-8 document sizes. Unavailable
+metadata (link counts, owners, groups, dates, and directory/executable sizes)
+is shown as `-`. `-a` includes `.` and `..`; `-A` omits those two entries.
+
+Text tools read stdin when no files are given. Use `-` as a file operand for
+stdin, and `--` before filenames or search text that begin with `-`.
+`head`/`tail -q` hide file headers; `-v` always shows them. `tail -n 0` prints nothing.
+
+`grep` is literal-only (`-F` is optional): `-i` ignores case, `-v` inverts,
+`-x` matches a whole line, `-n` adds line numbers, `-c` counts matches, `-l`/`-L`
+list files with/without matches, and `-q` suppresses output. `-H`/`-h` control
+filename prefixes. Regex options are not supported.
+
+`find` also accepts `-iname`, `-path`, `-ipath`, `-empty`, `-print`, and `-print0`.
+Patterns support `*` and `?`; multiple filters are combined with AND.
+Unsupported options produce an error rather than being silently ignored.
+Use `--help` on `ls`, `cat`, `head`, `tail`, `wc`, `grep`, `find`, `echo`, `ps`, `neofetch`, or `cd` for usage.
+
+`ps` tracks the virtual shell and currently executing commands, not OS processes.
+Try `ps -ef`, `ps -p 1`, or `ps -o pid,ppid,stat,etime,args`. `-A`/`-e` show
+all tasks, `-P` selects parent PIDs, and `-o HELP` lists fields. CPU time is
+unavailable and shown as `-`; `etime` is elapsed wall time. Pipeline stages run
+one at a time, so completed stages no longer appear.
+
+`neofetch` shows seven lines of site/session information, matching the ASCII
+logo height: environment, uptime, shell, terminal dimensions, and content counts. `--off` hides the logo; `--stdout` removes decoration for plain text.
+It does not inspect real system processes or hardware.
+
+`sort -k` supports field numbers/ranges (`N` or `N,M`), not character offsets
+or per-key flags. `-n` compares ordinary decimals; `-c`/`-C` check sorted input.
+`uniq` only combines adjacent duplicates, so use `sort` first for global counts.
+`cut` accepts comma-separated positions and ranges (`1,3-5,8-`).
+`tr` supports simple ranges, common ASCII classes, and escaped characters.
+
+`printf` supports `%s`, `%c`, `%b`, integers (`%d`, `%i`, `%u`, `%o`, `%x`),
+floats (`%f`, `%e`, `%g`), width/precision, `%%`, and backslash escapes. Its
+format repeats for extra arguments. Integer inputs must fit JS's safe range;
+width is capped at 10,000 and precision at 100.
+
+`du` measures stored document payloads, not disk allocation. Directory overhead
+and unavailable executable bytes contribute zero. `stat` reports unavailable
+inode/owner/timestamp fields as `-`. `realpath` allows a missing final component
+by default; `-e` requires existence and `-m` allows missing components.
+`history -s command...` saves a command without running it. History is tab-local;
+`!!` and `!N` work as standalone commands, not embedded expansions.
+All new tools accept `--help` for their supported options.
+
+## tips
+
+- Errors are shown separately and do not become input to the next pipe stage.
+- Single/double quotes and backslash escapes work; quote patterns containing `|`.
+- Paths: `./papers`, `/help`, `../`; nested document directories work with `cd`.
+- History: ↑/↓ or Ctrl-P/N. Cancel: Ctrl-C. Clear: Ctrl-L.

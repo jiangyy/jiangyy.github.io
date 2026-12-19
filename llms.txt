@@ -1,0 +1,18 @@
+# 蒋炎岩 (Yanyan Jiang)
+
+> Associate Professor at School of Computer Science, Nanjing University; Tech Lead at Cosmic Dawn AI. Research on agent-native construction of software, AgentOS, and test-time scaling.
+
+This homepage is an interactive web terminal. Every page is also published as plain-text Markdown for `curl`, search engines, and AI agents:
+
+## Pages
+
+- [index](https://jiangyy.github.io/index.md): 蒋炎岩 jyy@nju.edu.cn
+- [bio](https://jiangyy.github.io/bio.md): Bio
+- [papers](https://jiangyy.github.io/papers.md): Papers
+- [team](https://jiangyy.github.io/team.md): Team
+- [alumni](https://jiangyy.github.io/alumni.md): Alumni
+- [help](https://jiangyy.github.io/help.md): Help
+
+## Full Context
+
+- [llms-full.txt](https://jiangyy.github.io/llms-full.txt): All pages combined in a single Markdown document.
